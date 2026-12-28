@@ -1,0 +1,120 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shop Video Maker</title>
+<style>
+body {
+  margin: 0;
+  padding: 20px;
+  background: #101827;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+h1 {text-align:center;color:#42d9ff;}
+.box {
+  background:#202c40;
+  padding:18px;
+  border-radius:15px;
+  margin:15px 0;
+}
+input, textarea, select, button {
+  width:100%;
+  box-sizing:border-box;
+  padding:13px;
+  margin:9px 0;
+  border-radius:8px;
+  border:0;
+  font-size:16px;
+}
+button {
+  background:#087ee5;
+  color:white;
+  font-weight:bold;
+}
+video {width:100%;border-radius:10px;}
+</style>
+</head>
+<body>
+
+<h1>🎬 Shop Video Maker</h1>
+<p style="text-align:center">आपकी दुकान का शानदार वीडियो बनाएं</p>
+
+<div class="box">
+<h3>1. अपना वीडियो चुनें</h3>
+<input type="file" id="videoFile" accept="video/*">
+<video id="preview" controls></video>
+</div>
+
+<div class="box">
+<h3>2. वीडियो के लिए हिंदी में लिखें</h3>
+<textarea id="message" rows="4"
+placeholder="नमस्कार! हमारी दुकान पर आपका स्वागत है।"></textarea>
+
+<select id="voice">
+<option value="male">Male Voice</option>
+<option value="female">Female Voice</option>
+</select>
+
+<button onclick="speak()">🔊 आवाज सुनें</button>
+<button onclick="stopVoice()">आवाज बंद करें</button>
+</div>
+
+<div class="box">
+<h3>3. अपना म्यूजिक चुनें</h3>
+<input type="file" id="musicFile" accept="audio/*">
+<audio id="musicPreview" controls style="width:100%"></audio>
+</div>
+
+<script>
+const videoFile = document.getElementById("videoFile");
+const preview = document.getElementById("preview");
+const musicFile = document.getElementById("musicFile");
+const musicPreview = document.getElementById("musicPreview");
+
+videoFile.onchange = function() {
+  if(this.files[0]) {
+    preview.src = URL.createObjectURL(this.files[0]);
+  }
+};
+
+musicFile.onchange = function() {
+  if(this.files[0]) {
+    musicPreview.src = URL.createObjectURL(this.files[0]);
+  }
+};
+
+function speak() {
+  const text = document.getElementById("message").value;
+  const choice = document.getElementById("voice").value;
+
+  if(!text.trim()) {
+    alert("पहले हिंदी में कुछ लिखिए");
+    return;
+  }
+
+  speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "hi-IN";
+  speech.rate = 0.9;
+
+  const voices = speechSynthesis.getVoices()
+    .filter(v => v.lang.toLowerCase().startsWith("hi"));
+
+  if(voices.length) {
+    speech.voice = voices[choice === "female" ? 0 : voices.length - 1];
+  }
+
+  speechSynthesis.speak(speech);
+}
+
+function stopVoice() {
+  speechSynthesis.cancel();
+}
+</script>
+
+</body>
+</html>
